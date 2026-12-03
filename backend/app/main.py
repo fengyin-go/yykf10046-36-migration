@@ -9,10 +9,11 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
+from app.contracts.intake import sync_catalog_models
 from app.routers import ROUTERS
 from app.store import store
 
-app = FastAPI(title="案例归因台", version="1.0.0")
+app = FastAPI(title="案例归因台", version="1.1.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -22,10 +23,25 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# 契约模型目录幂等同步到 model 业务模块（失败不阻断启动，契约核验仍以目录为准）。
+try:
+    sync_catalog_models()
+except Exception:  # pragma: no cover - 启动期健壮性
+    pass
+
+
 @app.get("/api/health")
 def health() -> dict[str, object]:
-    """健康检查：确认服务已经监听、示例数据已经就绪。"""
-    return {"ok": True, "app": settings.app_name, "modules": len(store.module_names())}
+    """健康检查：确认服务已经监听、示例数据已经就绪、契约版本可查。"""
+    from app.contracts.versions import CURRENT_CONTRACT, SUPPORTED_CONTRACTS
+
+    return {
+        "ok": True,
+        "app": settings.app_name,
+        "modules": len(store.module_names()),
+        "contracts": list(SUPPORTED_CONTRACTS),
+        "current_contract": CURRENT_CONTRACT,
+    }
 
 
 @app.get("/api/overview")

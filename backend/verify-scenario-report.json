@@ -1,0 +1,305 @@
+{
+  "case_ref": "CASE-S11-1796279832",
+  "base_url": "http://127.0.0.1:8123",
+  "ts": 1796279832,
+  "steps": [
+    {
+      "step": "0-health",
+      "name": "健康检查返回 ok 且声明双契约",
+      "ok": true,
+      "detail": "{\"ok\": true, \"app\": \"案例归因台\", \"modules\": 20, \"contracts\": [\"prediction.contract/v1\", \"prediction.contract/v2\"], \"current_contract\": \"prediction.contract/v2\"}"
+    },
+    {
+      "step": "0-info",
+      "name": "契约信息列出 v1/v2、阶段与模型目录",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "1-case-create",
+      "name": "POST /api/case 成功登记",
+      "ok": true,
+      "detail": "{\"ok\": true, \"message\": \"案例已登记\", \"entry\": {\"id\": 4, \"案例描述\": \"S11 契约迁移演练案例 1796279832\", \"收集渠道\": \"source-a-legacy-attribution\", \"收件日期\": \"2026-12-03\", \"紧急程度\": \"高\", \"登记编号\": \"CASE-S11-1796279832\", \"负责人\": \"演练员\", \"附注\": \"同一案例接收两个来源的预测\", \"status\": \"草稿\", \"pending\": true, \"abnormal\": false}}"
+    },
+    {
+      "step": "1-case-detail",
+      "name": "原案例详情可读取且登记编号完整",
+      "ok": true,
+      "detail": "{\"id\": 4, \"案例描述\": \"S11 契约迁移演练案例 1796279832\", \"收集渠道\": \"source-a-legacy-attribution\", \"收件日期\": \"2026-12-03\", \"紧急程度\": \"高\", \"登记编号\": \"CASE-S11-1796279832\", \"负责人\": \"演练员\", \"附注\": \"同一案例接收两个来源的预测\", \"status\": \"草稿\", \"pending\": true, \"abnormal\": false}"
+    },
+    {
+      "step": "2-old-post",
+      "name": "POST /api/prediction（{values} 自由字典）受理旧单",
+      "ok": true,
+      "detail": "{\"ok\": true, \"message\": \"预测结果已登记\", \"entry\": {\"id\": 4, \"案例编号\": \"CASE-S11-1796279832\", \"预测类别\": \"账单逾期归属咨询\", \"置信度\": \"0.87\", \"模型版本\": \"legacy-string-scorer/1.0.0\", \"登记编号\": \"PRED-OLD-1796279832\", \"负责人\": \"旧归因端值班员\", \"附注\": \"S11 验收：旧接口字符串分数\", \"status\": \"草稿\", \"pending\": true, \"abnormal\": false, \"contract_versio"
+    },
+    {
+      "step": "2-old-score-type",
+      "name": "响应中置信度仍是字符串 '0.87'",
+      "ok": true,
+      "detail": "'0.87'"
+    },
+    {
+      "step": "2-old-detail",
+      "name": "原详情查询旧值完整（案例/类别/字符串分数/模型版本/来源）",
+      "ok": true,
+      "detail": "{\"id\": 4, \"案例编号\": \"CASE-S11-1796279832\", \"预测类别\": \"账单逾期归属咨询\", \"置信度\": \"0.87\", \"模型版本\": \"legacy-string-scorer/1.0.0\", \"登记编号\": \"PRED-OLD-1796279832\", \"负责人\": \"旧归因端值班员\", \"附注\": \"S11 验收：旧接口字符串分数\", \"status\": \"草稿\", \"pending\": true, \"abnormal\": false, \"contract_version\": \"prediction.contract/v1\", \"契约版本\": \"prediction.contract/v1\", \"contract_label\": \"旧字符串分数契约\", \"来源\": \"source-a-legacy-attribution\", \"来源接口\": \"sour"
+    },
+    {
+      "step": "2-old-trace",
+      "name": "旧单契约轨迹含 v1 版本、原始请求与原回包",
+      "ok": true,
+      "detail": "{\"entry_id\": 4, \"contract_version\": \"prediction.contract/v1\", \"契约版本\": \"prediction.contract/v1\", \"status\": \"草稿\", \"source\": \"source-a-legacy-attribution\", \"idempotency_key\": \"v1:req:OLD-REQ-1796279832\", \"signoff\": {\"signoff_id\": \"SIGN-ECA81E5A5DF3\", \"created_at\": \"2026-12-03T06:37:12\", \"contract_version\": \"prediction.contract/v1\", \"phase_at_acceptance\": \"versioned\", \"outcome\": \"accepted\", \"case_ref\""
+    },
+    {
+      "step": "3-compat",
+      "name": "构建同款兼容校验 8 项全过",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "step": "3-switch",
+      "name": "切换到 versioned 阶段成功（闸门通过才切）",
+      "ok": true,
+      "detail": "{\"ok\": true, \"action\": \"switch\", \"phase\": \"versioned\", \"state\": {\"phase\": \"versioned\", \"history\": [{\"at\": \"2026-12-03T06:37:12\", \"from\": \"versioned\", \"to\": \"versioned\", \"reason\": \"S11 演练切换 1796279832\", \"actor\": \"verify-script\"}], \"updated_at\": \"2026-12-03T06:37:12\"}, \"message\": \"版本兼容校验通过，预测登记已切换到版本化"
+    },
+    {
+      "step": "3-phase",
+      "name": "阶段状态持久化为 versioned 且有流转历史",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "4-old-redelivery",
+      "name": "旧单重投返回 ok 且仍是原 id",
+      "ok": true,
+      "detail": "{\"ok\": true, \"message\": \"预测结果已登记\", \"entry\": {\"id\": 4, \"案例编号\": \"CASE-S11-1796279832\", \"预测类别\": \"账单逾期归属咨询\", \"置信度\": \"0.87\", \"模型版本\": \"legacy-string-scorer/1.0.0\", \"登记编号\": \"PRED-OLD-1796279832\", \"负责人\": \"旧归因端值班员\", \"附注\": \"S11 验收：旧接口字符串分数\", \"status\": \"草稿\", \"pending\": true, \"abnormal\": false, \"contract_versio"
+    },
+    {
+      "step": "4-old-replay-flag",
+      "name": "重投响应带 idempotent_replay 标记",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "4-old-detail-unchanged",
+      "name": "重投后原详情旧值依旧完整",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "4-old-single-row",
+      "name": "该案例的 v1 旧单只有一条登记（重投未重复落库）",
+      "ok": true,
+      "detail": "total=1"
+    },
+    {
+      "step": "5-v2-accept",
+      "name": "正确模型身份的新版登记被采纳签收（200）",
+      "ok": true,
+      "detail": "{\"ok\": true, \"message\": \"新版结构化预测已采纳并签收：模型身份、分数、类别验证属于同一预测，新旧契约对照一致\", \"entry\": {\"id\": 5, \"案例编号\": \"CASE-S11-1796279832\", \"预测类别\": \"账单逾期归属咨询\", \"置信度\": \"0.87\", \"模型版本\": \"attribution-text-cls@2.4.1\", \"登记编号\": \"NEW-REQ-ok-1796279832\", \"负责人\": null, \"附注\": \"v2 结构化结果已采纳；prediction_id=PRED-V2-1796279832；credential=CRED-V2-1796279832\", \"status\": \"草稿\", \"pending\": true, \"abnormal\": false, \"contract_version\": \"prediction.contract/v2\", \"契约版本\": \"prediction.contract/v2\", \"contract_label\": \"版本化结构化结果契约（核验通过）\", \"来源\": \"s"
+    },
+    {
+      "step": "5-v2-mapped-legacy-fields",
+      "name": "采纳后旧列回写：置信度沿用凭据字符串 '0.87'，类别/案例一致",
+      "ok": true,
+      "detail": "{\"id\": 5, \"案例编号\": \"CASE-S11-1796279832\", \"预测类别\": \"账单逾期归属咨询\", \"置信度\": \"0.87\", \"模型版本\": \"attribution-text-cls@2.4.1\", \"登记编号\": \"NEW-REQ-ok-1796279832\", \"负责人\": null, \"附注\": \"v2 结构化结果已采纳；prediction_id=PRED-V2-1796279832；credential=CRED-V2-1796279832\", \"status\": \"草稿\", \"pending\": true, \"abnormal\": false, \"contract_version\": \"prediction.contract/v2\", \"契约版本\": \"prediction.contract/v2\", \"contract_label\": \"版本化结构"
+    },
+    {
+      "step": "5-v2-source",
+      "name": "新单保留来源 B 接口标识",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "5-v2-detail",
+      "name": "新版记录原详情可读且含核验结论",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "5-v2-trace",
+      "name": "新单契约轨迹保存原始结构化回包与对照凭据",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "6-generic-dispatch-replay",
+      "name": "通用 /api/prediction 识别信封并重放原新单",
+      "ok": true,
+      "detail": "{\"ok\": true, \"message\": \"新版结构化预测已采纳并签收：模型身份、分数、类别验证属于同一预测，新旧契约对照一致\", \"entry\": {\"id\": 5, \"案例编号\": \"CASE-S11-1796279832\", \"预测类别\": \"账单逾期归属咨询\", \"置信度\": \"0.87\", \"模型版本\": \"attribution-text-cls@2.4.1\", \"登记编号\": \"NEW-REQ-ok-1796279832\", \"负责人\": null, \"附注\": \"v2 结构化结果已采纳；prediction_id=PRED-V2-1796279832；credential"
+    },
+    {
+      "step": "6-v2-redelivery",
+      "name": "v2 端点重复投递返回同一签收",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "7-action-4",
+      "name": "v1 旧单 执行“提交确认”成功",
+      "ok": true,
+      "detail": "{\"ok\": true, \"message\": \"预测结果已提交确认\", \"entry\": {\"id\": 4, \"案例编号\": \"CASE-S11-1796279832\", \"预测类别\": \"账单逾期归属咨询\", \"置信度\": \"0.87\", \"模型版本\": \"legacy-string-scorer/1.0.0\", \"登记编号\": \"PRED-OLD-1796279832\", \"负责人\": \"旧"
+    },
+    {
+      "step": "7-action-5",
+      "name": "v2 新单 执行“提交确认”成功",
+      "ok": true,
+      "detail": "{\"ok\": true, \"message\": \"预测结果已提交确认\", \"entry\": {\"id\": 5, \"案例编号\": \"CASE-S11-1796279832\", \"预测类别\": \"账单逾期归属咨询\", \"置信度\": \"0.87\", \"模型版本\": \"attribution-text-cls@2.4.1\", \"登记编号\": \"NEW-REQ-ok-1796279832\", \"负责人\": "
+    },
+    {
+      "step": "7-statuses",
+      "name": "两单状态均为“待确认”且来源不串",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "8-bad-http",
+      "name": "错误模型身份返回 409 与结构化回执",
+      "ok": true,
+      "detail": "status=409 body={\"receipt_id\": \"RCP-32DDEADD54EA\", \"kind\": \"contract_incompatible\", \"ok\": false, \"status\": \"suspended_pending_materials\", \"contract_version\": \"prediction.contract/v2\", \"case_ref\": \"CASE-S11-1796279832\", \"prediction_id\": \"PRED-BAD-bad1-1796279832\", \"entry_id\": 6, \"reasons\": [{\"code\": \"MODEL_IDENTITY_MISMATCH\", \"message\": \"模型身份与对照凭据记录的身份不是同一个模型\", \"field\": \"model\", \"expected\": \"attribution-text-cls@2"
+    },
+    {
+      "step": "8-bad-codes",
+      "name": "回执原因含模型身份不匹配/未登记",
+      "ok": true,
+      "detail": "codes=['MODEL_IDENTITY_MISMATCH', 'MODEL_NOT_REGISTERED']"
+    },
+    {
+      "step": "8-bad-materials",
+      "name": "回执给出待补材料清单",
+      "ok": true,
+      "detail": "[{\"code\": \"MODEL_IDENTITY_PROOF\", \"label\": \"模型身份一致性材料\", \"detail\": \"模型输出与对照凭据记录的模型身份不一致，请补传同一预测运行的模型身份凭据。\", \"required\": true}, {\"code\": \"MODEL_IDENTITY_PROOF\", \"label\": \"模型身份注册证明\", \"detail\": \"模型身份未在模型版本目录登记，请补传已登记的 model_id 与 model_version 或注册证明。\", \"required\": true}]"
+    },
+    {
+      "step": "8-receipt-query",
+      "name": "回执可按 receipt_id 独立核对（持久化）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "8-pending-list",
+      "name": "待补材料列表包含被拒单回执",
+      "ok": true,
+      "detail": "receipts={'RCP-32DDEADD54EA'}"
+    },
+    {
+      "step": "8-suspended-detail",
+      "name": "被拒单详情为“挂起待补”且带材料与回执号",
+      "ok": true,
+      "detail": "{\"id\": 6, \"案例编号\": \"CASE-S11-1796279832\", \"预测类别\": \"账单逾期归属咨询\", \"置信度\": \"0.87\", \"模型版本\": \"unknown-attribution-model@0.0.0-wrong\", \"登记编号\": \"NEW-REQ-bad1-1796279832\", \"负责人\": null, \"附注\": \"契约不相容挂起：MODEL_IDENTITY_MISMATCH；MODEL_NOT_REGISTERED\", \"status\": \"挂起待补\", \"pending\": true, \"abnormal\": true, \"contract_version\": \"prediction.contract/v2\", \"契约版本\": \"prediction.contract/v2\", \"contract_label\": \"版本化结构化结果契约（未通"
+    },
+    {
+      "step": "9-generic-bad",
+      "name": "通用入口识别平铺契约并返回 ok=false 与内嵌回执",
+      "ok": true,
+      "detail": "{\"ok\": false, \"message\": \"新版预测契约不相容：模型身份/分数/类别未通过同一预测核验，已挂起待补\", \"entry\": {\"id\": 7, \"案例编号\": \"CASE-S11-1796279832\", \"预测类别\": \"账单逾期归属咨询\", \"置信度\": \"0.87\", \"模型版本\": \"unknown-attribution-model@0.0.0-wrong\", \"登记编号\": \"NEW-REQ-bad2-1796279832\", \"负责人\": null, \"附注\": \"契约不相容挂起：MODEL_IDENTITY_MISMATCH；MODEL_NOT_REGISTERED\", \"status\": \"挂起待补\", \"pending\": true, \"abnormal\": true, \"contract_version\": \"prediction.contract/v2\", \"契约版本\": \"prediction.contract/v2\", \"contract_label\": \"版本化结构化结果契约（未通过核验）\", \"来源\": \"source-b-stru"
+    },
+    {
+      "step": "9-generic-receipt-persisted",
+      "name": "通用入口产生的回执同样可查",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "10-rollback",
+      "name": "回退成功且阶段为 legacy",
+      "ok": true,
+      "detail": "{\"ok\": true, \"action\": \"rollback\", \"phase\": \"legacy\", \"state\": {\"phase\": \"legacy\", \"history\": [{\"at\": \"2026-12-03T06:37:12\", \"from\": \"versioned\", \"to\": \"versioned\", \"reason\": \"S11 演练切换 1796279832\", \"a"
+    },
+    {
+      "step": "10-phase-legacy",
+      "name": "阶段查询确认 legacy 且历史含回退事件",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "10-reconcile-groups",
+      "name": "对账按 v1/v2 两个契约版本分组对出已受理原结果",
+      "ok": true,
+      "detail": "{\"total\": 2, \"groups\": {\"prediction.contract/v1\": 1, \"prediction.contract/v2\": 1}}"
+    },
+    {
+      "step": "10-v1-original",
+      "name": "v1 已签收原结果可对出：原回包字符串分数完整",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "10-v2-original",
+      "name": "v2 已签收原结果可对出：原回包与模型身份完整",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "10-trace-v1",
+      "name": "回退后 v1 单据契约轨迹仍可核查版本和原回包",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "10-trace-v2",
+      "name": "回退后 v2 单据契约轨迹仍可核查版本和原回包",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "10-old-interface-readable",
+      "name": "回退后原查询接口仍能读到旧登记字段",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "11-restore",
+      "name": "恢复成功（兼容闸门通过）且阶段回到 versioned",
+      "ok": true,
+      "detail": "{\"ok\": true, \"action\": \"restore\", \"phase\": \"versioned\", \"state\": {\"phase\": \"versioned\", \"history\": [{\"at\": \"2026-12-03T06:37:12\", \"from\": \"versioned\", \"to\": \"versioned\", \"reason\": \"S11 演练切换 1796279832\", \"actor\": \"verify-script\"}, {\"at\": \"2026-12-03T06:37:12\", \"from\": \"versioned\", \"to\": \"legacy\", \"re"
+    },
+    {
+      "step": "11-phase-restored",
+      "name": "阶段查询确认 versioned",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "12-pending-two",
+      "name": "两笔被拒单的待补材料均在清单中且材料非空",
+      "ok": true,
+      "detail": "total=2"
+    },
+    {
+      "step": "12-case-trace",
+      "name": "案例轨迹保留案例本体与全部 4 张单据（2 签收 + 2 挂起）",
+      "ok": true,
+      "detail": "predictions=[(4, '待确认', 'source-a-legacy-attribution'), (5, '待确认', 'source-b-structured-model'), (6, '挂起待补', 'source-b-structured-model'), (7, '挂起待补', 'source-b-structured-model')]"
+    },
+    {
+      "step": "12-sources-status",
+      "name": "各单保留原来源与实际状态：A 旧单待确认 / B 新单待确认 / 两拒单挂起待补",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "12-reconcile-final",
+      "name": "最终对账：该案例恰好两类各一笔已签收原结果",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "12-receipts",
+      "name": "不相容回执共 2 份且都可列表核对",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "12-sqlite-ledger",
+      "name": "原 SQLite 数据库内签收台账/回执/模块表持久可查",
+      "ok": true,
+      "detail": "signoffs=2 accepted=2 receipts=2 modules=1"
+    }
+  ],
+  "passed": 49,
+  "total_checks": 49,
+  "failures": [],
+  "ok": true
+}

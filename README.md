@@ -16,9 +16,14 @@
 │   └── vite.config.ts        dev server 配置（open: false）
 ├── backend/                  FastAPI（Python） 后端
 │   ├── app/routers/resource.py  通用查询/导出/登记/动作接口
+│   ├── app/routers/contract.py  版本化预测契约/回执/阶段/对账接口
+│   ├── app/contracts/           Pydantic v1/v2 契约、对照核验、入库编排、兼容校验
 │   ├── app/services/<key>.py    每个模块独立领域逻辑
 │   ├── app/services/base.py     共享服务骨架
-│   └── app/store.py          内存数据仓库与示例数据
+│   ├── scripts/                契约兼容闸门与 S11 端到端验收脚本
+│   ├── tests/                  契约层单元测试
+│   ├── CONTRACTS.md            预测契约迁移说明
+│   └── app/store.py          内存数据仓库与示例数据（SQLite 持久化）
 ├── .gitignore
 └── docker-compose.yml
 ```
@@ -70,6 +75,32 @@ npm run dev
 | 对比视图 | `comparison` | 对比视图 | 对比名称、版本A、版本B |
 | 标签建议 | `tag` | 标签建议 | 案例编号、建议标签、关联案例 |
 | 超时提醒 | `overdue` | 超时提醒 | 案例编号、超时时长、提醒次数 |
+
+## 预测契约迁移（v1 字符串分数 → v2 版本化结构化结果）
+
+预测登记已从自由字典请求迁移到基于 **Pydantic 2.14.3** 的版本化模型结果契约
+（详见 [`backend/CONTRACTS.md`](backend/CONTRACTS.md)）：
+
+- **旧归因端不变**：`POST /api/prediction` 仍收 `{values:{...,"置信度":"0.87"}}`
+  字符串分数，`GET /api/prediction/{id}` 原查询响应与旧字段完整可读；重投按
+  请求编号/内容哈希幂等，不产生重复单。
+- **新归因端**：`POST /api/prediction/v2` 提交 `{result: 结构化模型输出,
+  credential: 新旧预测契约对照凭据}`；服务端核验模型身份、分数、类别属于同一
+  `prediction_id` 且模型身份已登记。通过则采纳真实结果并回写旧列签收；
+  身份不相容返回可按 `receipt_id` 核对的 409 回执，单据挂起为“挂起待补”。
+- **切换/回滚/对账**：`/api/contract/switch|rollback|restore` 管理契约阶段
+  （切换与恢复前先跑兼容闸门）；`/api/contract/reconcile` 按 v1/v2 对出已签收
+  原结果与原回包；`/api/contract/pending-materials` 查看待补材料；
+  `/api/contract/cases/{case_ref}/trace` 保留同一案例两个来源各自的来源与状态。
+- **构建/上线闸门**：`make check-contracts`（8 项兼容校验）、
+  `make test-contracts`（12 项单测）、`make verify-scenario`（任务书全流程
+  端到端验收）；同一校验已接入 `backend/run.sh` 启动前、`backend/Dockerfile`
+  构建期与 `.github/workflows/contract-compat.yml`。
+
+```bash
+make check            # 契约兼容校验 + 单元测试
+make verify-scenario  # 端到端演练：旧字符串单/重投/新契约/错模型回执/回滚恢复
+```
 
 ## 约定
 
